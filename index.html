@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0D0F14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vocab Master">
+<meta name="description" content="تطبيق لحفظ المفردات الإنجليزية والعربية، مراجعتها بالبطاقات التعليمية، واختبار نفسك">
+<title>Vocab Master</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'IBM Plex Sans Arabic','Inter',system-ui,sans-serif;
+  background:#0D0F14;
+  color:#E8EAF0;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════ */
+:root{
+  --ink:        #E8EAF0;
+  --ink-2:      #8B90A7;
+  --ink-3:      #4A4F66;
+  --bg-0:       #0D0F14;
+  --bg-1:       #13161E;
+  --bg-2:       #1A1D28;
+  --bg-3:       #22263A;
+  --bg-4:       #292E45;
+  --border:     rgba(255,255,255,0.06);
+  --border-2:   rgba(255,255,255,0.11);
+  --border-3:   rgba(255,255,255,0.18);
+  --accent:     #7C6FFF;
+  --accent-h:   #9A90FF;
+  --accent-dim: rgba(124,111,255,0.13);
+  --accent-glow:rgba(124,111,255,0.25);
+  --green:      #3DDC8B;
+  --green-dim:  rgba(61,220,139,0.10);
+  --red:        #FF5C6A;
+  --red-dim:    rgba(255,92,106,0.10);
+  --amber:      #FFBD59;
+  --amber-dim:  rgba(255,189,89,0.10);
+  --r-sm:6px; --r:10px; --r-lg:16px; --r-xl:22px;
+  /* Layout */
+  --sidebar-w:260px;
+  --content-max:720px;
+}
+
+/* ═══════════════════════════════════════════════
+   APP SHELL — RESPONSIVE
+═══════════════════════════════════════════════ */
+#app{
+  display:flex;
+  height:100vh;
+  width:100vw;
+  overflow:hidden;
+  position:relative;
+}
+
+/* ── SIDEBAR (laptop) ── */
+.sidebar{
+  width:var(--sidebar-w);
+  background:var(--bg-1);
+  border-left:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  flex-shrink:0;
+  transition:transform .3s ease;
+  z-index:20;
+}
+.sidebar-brand{
+  display:flex;align-items:center;gap:12px;
+  padding:28px 20px 20px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 24px var(--accent-glow);
+  flex-shrink:0;
+}
+.sidebar-logo i{font-size:20px;color:#fff}
+.sidebar-brand-text{flex:1}
+.sidebar-brand-name{font-size:16px;font-weight:600}
+.sidebar-brand-sub{font-size:12px;color:var(--ink-2);margin-top:1px}
+
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.sidebar-item{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 14px;border-radius:var(--r);
+  cursor:pointer;color:var(--ink-2);
+  transition:all .18s;font-size:14px;font-weight:500;
+  position:relative;
+}
+.sidebar-item i{font-size:20px;flex-shrink:0}
+.sidebar-item:hover{background:var(--bg-2);color:var(--ink)}
+.sidebar-item.active{background:var(--accent-dim);color:var(--accent)}
+.sidebar-item.active::before{
+  content:'';position:absolute;right:0;top:20%;bottom:20%;
+  width:3px;background:var(--accent);border-radius:2px 0 0 2px;
+}
+.sidebar-badge{
+  background:var(--red);color:#fff;
+  font-size:10px;font-weight:700;
+  border-radius:10px;padding:2px 7px;margin-right:auto;
+}
+
+.sidebar-footer{
+  padding:16px 12px 28px;
+  border-top:1px solid var(--border);
+}
+.user-chip{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:var(--r);
+  background:var(--bg-2);
+}
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:600;color:#fff;flex-shrink:0;
+}
+.user-name{font-size:13px;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{
+  width:28px;height:28px;border-radius:6px;border:none;
+  background:transparent;color:var(--ink-3);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.logout-btn:hover{background:var(--red-dim);color:var(--red)}
+
+/* ── MAIN CONTENT ── */
+.main-area{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:var(--bg-0);
+}
+
+/* ── MOBILE TOP BAR ── */
+.mobile-topbar{
+  display:none;
+  align-items:center;justify-content:space-between;
+  padding:16px 16px 12px;
+  background:var(--bg-1);
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  position:sticky;top:0;z-index:15;
+}
+.menu-btn{
+  width:36px;height:36px;border-radius:var(--r);
+  background:var(--bg-2);border:1px solid var(--border-2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--ink-2);
+}
+.mob-brand{font-size:16px;font-weight:600}
+.mob-right{display:flex;gap:8px}
+.icon-btn{
+  width:36px;height:36px;border-radius:var(--r);
+  background:var(--bg-2);border:1px solid var(--border-2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--ink-2);position:relative;
+  transition:all .15s;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.dot-badge{
+  position:absolute;top:-3px;right:-3px;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--red);border:2px solid var(--bg-1);
+}
+.icon-btn.notif-btn.on{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+/* ── INSTALL APP BANNER ── */
+.install-banner{
+  position:fixed;left:16px;right:16px;bottom:84px;
+  background:var(--bg-2);border:1px solid var(--border-2);
+  border-radius:var(--r-lg);padding:14px;
+  display:none;align-items:center;gap:12px;
+  box-shadow:0 16px 40px rgba(0,0,0,.45);
+  z-index:250;
+}
+.install-banner.on{display:flex}
+.install-banner-icon{
+  width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  background:var(--accent);display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:18px;
+}
+.install-banner-text{flex:1;min-width:0}
+.install-banner-text b{display:block;font-size:13px;font-weight:600}
+.install-banner-text span{font-size:11px;color:var(--ink-2)}
+.install-banner-actions{display:flex;gap:6px;flex-shrink:0}
+.install-banner-actions button{
+  border:none;border-radius:8px;cursor:pointer;font-family:inherit;font-weight:600;
+}
+.install-banner-btn{background:var(--accent);color:#fff;font-size:12px;padding:8px 14px}
+.install-banner-close{background:transparent;color:var(--ink-3);font-size:18px;padding:4px 6px}
+@media(min-width:768px){.install-banner{bottom:24px;left:auto;right:24px;max-width:340px}}
+
+/* ── MOBILE BOTTOM NAV ── */
+.mobile-bottomnav{
+  display:none;
+  background:var(--bg-1);
+  border-top:1px solid var(--border);
+  padding:8px 0 env(safe-area-inset-bottom,12px);
+  flex-shrink:0;
+}
+.mob-nav-row{display:flex}
+.mob-nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 4px;cursor:pointer;
+  color:var(--ink-3);font-size:10px;font-weight:500;
+  transition:color .15s;
+}
+.mob-nav-item i{font-size:22px}
+.mob-nav-item.active{color:var(--accent)}
+
+/* ── MOBILE SIDEBAR OVERLAY ── */
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.6);z-index:19;
+  backdrop-filter:blur(2px);
+}
+.sidebar-overlay.open{display:block}
+
+/* ── SCREENS ── */
+.screen{display:none;flex:1;overflow:hidden;flex-direction:column}
+.screen.active{display:flex}
+.scroll-body{flex:1;overflow-y:auto;padding:28px 24px;scroll-behavior:smooth}
+.scroll-body::-webkit-scrollbar{width:4px}
+.scroll-body::-webkit-scrollbar-thumb{background:var(--bg-4);border-radius:2px}
+
+/* ── PAGE HEADER ── */
+.page-header{margin-bottom:28px}
+.page-title{font-size:24px;font-weight:600;letter-spacing:-0.3px}
+.page-sub{font-size:14px;color:var(--ink-2);margin-top:4px}
+
+/* ═══════════════════════════════════════════════
+   AUTH SCREEN
+═══════════════════════════════════════════════ */
+#screen-auth{
+  background:var(--bg-0);
+  align-items:center;justify-content:center;
+  overflow-y:auto;
+}
+.auth-wrap{
+  width:100%;max-width:400px;
+  padding:32px 24px 48px;
+}
+.auth-brand-block{text-align:center;margin-bottom:36px}
+.auth-logo-big{
+  width:80px;height:80px;border-radius:24px;
+  background:var(--accent);
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 0 60px var(--accent-glow);
+  margin-bottom:20px;
+}
+.auth-logo-big i{font-size:40px;color:#fff}
+.auth-h1{font-size:28px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px}
+.auth-sub{font-size:15px;color:var(--ink-2)}
+
+.auth-tabs-wrap{
+  display:flex;background:var(--bg-2);
+  border-radius:var(--r-lg);padding:4px;margin-bottom:28px;
+}
+.auth-tab{
+  flex:1;text-align:center;padding:10px;border-radius:12px;
+  font-size:14px;font-weight:500;cursor:pointer;color:var(--ink-2);
+  transition:all .2s;
+}
+.auth-tab.active{background:var(--accent);color:#fff}
+
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:13px;font-weight:500;color:var(--ink-2);margin-bottom:7px}
+.form-input{
+  width:100%;height:48px;
+  background:var(--bg-2);
+  border:1px solid var(--border-2);
+  border-radius:var(--r);
+  padding:0 14px;
+  font-size:15px;font-family:inherit;color:var(--ink);
+  outline:none;transition:border .2s,box-shadow .2s;
+}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.form-input::placeholder{color:var(--ink-3)}
+.form-input[dir="ltr"]{text-align:left}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:48px;padding:0 20px;border-radius:var(--r);
+  font-size:15px;font-weight:600;font-family:inherit;
+  border:none;cursor:pointer;transition:all .2s;width:100%;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-h);box-shadow:0 8px 28px var(--accent-glow)}
+.btn-primary:active{transform:scale(.98)}
+.btn-ghost{background:var(--bg-2);color:var(--ink);border:1px solid var(--border-2)}
+.btn-ghost:hover{border-color:var(--border-3);background:var(--bg-3)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,92,106,.2)}
+.btn-sm{height:38px;padding:0 16px;font-size:13px;border-radius:var(--r-sm)}
+
+.err-box{
+  background:var(--red-dim);border:1px solid rgba(255,92,106,.25);
+  border-radius:var(--r);padding:11px 14px;
+  font-size:13px;color:var(--red);
+  margin-bottom:16px;display:none;
+}
+.err-box.on{display:block}
+
+/* ═══════════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════════ */
+.stats-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-bottom:28px;
+}
+.stat-tile{
+  background:var(--bg-1);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:18px 14px;text-align:center;
+}
+.stat-num{font-size:28px;font-weight:700;line-height:1}
+.stat-lbl{font-size:11px;color:var(--ink-2);margin-top:5px;font-weight:500}
+
+/* ADD WORD button */
+.add-fab{
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:16px 20px;
+  background:var(--accent-dim);
+  border:1.5px dashed rgba(124,111,255,.35);
+  border-radius:var(--r-lg);
+  color:var(--accent);font-size:15px;font-weight:600;
+  cursor:pointer;transition:all .2s;margin-bottom:20px;
+  font-family:inherit;
+}
+.add-fab:hover{background:rgba(124,111,255,.2);border-color:var(--accent)}
+.add-fab:active{transform:scale(.99)}
+.add-fab i{font-size:22px}
+
+/* Section head */
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.sec-title{font-size:15px;font-weight:600}
+.sec-count{font-size:13px;color:var(--ink-2)}
+
+/* Search bar */
+.search-wrap{position:relative;margin-bottom:16px}
+.search-icon{
+  position:absolute;top:50%;transform:translateY(-50%);
+  right:14px;color:var(--ink-3);font-size:17px;pointer-events:none;
+}
+.search-input{
+  width:100%;height:42px;
+  background:var(--bg-1);border:1px solid var(--border-2);
+  border-radius:var(--r);
+  padding:0 40px 0 14px;
+  font-size:14px;font-family:inherit;color:var(--ink);
+  outline:none;transition:border .2s;
+  text-align:right;
+}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:var(--ink-3)}
+
+/* Word cards */
+.word-card{
+  display:flex;align-items:center;gap:14px;
+  background:var(--bg-1);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:14px 16px;
+  margin-bottom:10px;
+  transition:border-color .15s,background .15s;
+}
+.word-card:hover{border-color:var(--border-2);background:var(--bg-2)}
+.word-avatar{
+  width:44px;height:44px;border-radius:12px;
+  background:var(--accent-dim);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;color:var(--accent);
+  flex-shrink:0;font-family:'Inter',sans-serif;
+}
+.word-texts{flex:1;min-width:0}
+.word-en{font-size:15px;font-weight:600;direction:ltr;text-align:right;margin-bottom:3px}
+.word-ar{font-size:13px;color:var(--ink-2)}
+.word-time{font-size:11px;color:var(--ink-3);margin-top:3px}
+.word-del{
+  width:34px;height:34px;border-radius:8px;border:none;
+  background:transparent;color:var(--ink-3);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;flex-shrink:0;
+}
+.word-del:hover{background:var(--red-dim);color:var(--red)}
+
+/* Empty */
+.empty-state{text-align:center;padding:56px 24px}
+.empty-icon-wrap{
+  width:80px;height:80px;border-radius:20px;
+  background:var(--bg-2);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:36px;color:var(--ink-3);margin-bottom:18px;
+}
+.empty-title{font-size:18px;font-weight:600;margin-bottom:8px}
+.empty-body{font-size:14px;color:var(--ink-2);line-height:1.65;margin-bottom:24px}
+
+/* ═══════════════════════════════════════════════
+   REVIEW SCREEN
+═══════════════════════════════════════════════ */
+.review-body{
+  flex:1;display:flex;flex-direction:column;
+  padding:24px;gap:18px;overflow-y:auto;
+}
+.review-body::-webkit-scrollbar{width:4px}
+.review-body::-webkit-scrollbar-thumb{background:var(--bg-4);border-radius:2px}
+
+/* Interval card */
+.interval-panel{
+  background:var(--bg-1);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:18px 20px;
+}
+.interval-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.interval-label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500}
+.interval-label i{color:var(--accent);font-size:18px}
+.interval-chip{
+  background:var(--accent-dim);color:var(--accent);
+  border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;
+}
+input[type=range]{
+  width:100%;-webkit-appearance:none;appearance:none;
+  height:4px;background:var(--bg-3);border-radius:2px;outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--accent);cursor:pointer;
+  box-shadow:0 0 10px var(--accent-glow);
+}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--accent);cursor:pointer;border:none;
+}
+.interval-ticks{display:flex;justify-content:space-between;margin-top:6px}
+.interval-ticks span{font-size:11px;color:var(--ink-3)}
+
+/* Flash card */
+.fc-header{display:flex;align-items:center;justify-content:space-between}
+.fc-progress-wrap{display:flex;align-items:center;gap:8px}
+.fc-count{font-size:13px;color:var(--ink-2);font-weight:500}
+.fc-dots{display:flex;gap:5px}
+.fc-dot{width:7px;height:7px;border-radius:50%;background:var(--bg-3);transition:all .3s}
+.fc-dot.on{background:var(--accent);width:20px;border-radius:3px}
+
+.flashcard{
+  background:var(--bg-1);border:1px solid var(--border);
+  border-radius:var(--r-xl);
+  padding:52px 32px;text-align:center;
+  cursor:pointer;transition:all .25s;
+  position:relative;min-height:220px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.flashcard:hover{border-color:var(--accent);box-shadow:0 0 40px var(--accent-glow)}
+.flashcard.flipped{background:var(--bg-2);border-color:var(--border-2)}
+.fc-lang-tag{
+  position:absolute;top:16px;right:20px;
+  font-size:11px;font-weight:600;
+  color:var(--ink-3);background:var(--bg-2);
+  padding:3px 10px;border-radius:20px;
+  border:1px solid var(--border-2);
+}
+.fc-word{font-size:36px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:4px}
+.fc-tap-hint{font-size:13px;color:var(--ink-3);margin-top:18px}
+.fc-translation{
+  font-size:24px;font-weight:500;color:var(--accent);
+  margin-top:20px;display:none;opacity:0;
+  transition:opacity .3s;
+}
+.fc-translation.show{display:block;opacity:1}
+
+.fc-nav{display:flex;gap:10px}
+.fc-nav-btn{
+  flex:1;height:48px;border-radius:var(--r);
+  background:var(--bg-1);border:1px solid var(--border-2);
+  color:var(--ink);font-size:14px;font-family:inherit;font-weight:500;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .18s;
+}
+.fc-nav-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.fc-nav-btn:disabled{opacity:.3;cursor:not-allowed}
+
+.dir-btn{
+  width:100%;height:42px;border-radius:var(--r);
+  background:var(--bg-1);border:1px solid var(--border-2);
+  color:var(--ink-2);font-size:13px;font-family:inherit;font-weight:500;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .18s;
+}
+.dir-btn:hover{border-color:var(--border-3);color:var(--ink)}
+
+/* ═══════════════════════════════════════════════
+   QUIZ SCREEN
+═══════════════════════════════════════════════ */
+.quiz-body{
+  flex:1;overflow-y:auto;padding:24px;
+  display:flex;flex-direction:column;
+}
+.quiz-body::-webkit-scrollbar{width:4px}
+.quiz-body::-webkit-scrollbar-thumb{background:var(--bg-4);border-radius:2px}
+
+.quiz-setup-card{
+  background:var(--bg-1);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:20px;margin-bottom:16px;
+}
+.quiz-setup-title{font-size:12px;font-weight:600;color:var(--ink-3);
+  text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px}
+.pill{
+  padding:8px 16px;border-radius:20px;font-size:13px;font-weight:500;
+  border:1px solid var(--border-2);background:var(--bg-2);color:var(--ink-2);
+  cursor:pointer;transition:all .18s;font-family:inherit;
+}
+.pill:hover{border-color:var(--border-3);color:var(--ink)}
+.pill.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Active quiz */
+.qz-prog-bar{height:3px;background:var(--bg-3);border-radius:2px;margin-bottom:24px;overflow:hidden}
+.qz-prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s ease}
+.qz-meta{font-size:13px;color:var(--ink-2);margin-bottom:16px;display:flex;justify-content:space-between}
+.qz-question{
+  font-size:26px;font-weight:700;text-align:center;
+  margin-bottom:32px;line-height:1.4;color:var(--ink);
+}
+.qz-opts{display:flex;flex-direction:column;gap:10px}
+.qz-opt{
+  padding:16px 20px;border-radius:var(--r-lg);
+  background:var(--bg-1);border:1px solid var(--border-2);
+  color:var(--ink);font-size:15px;font-family:inherit;
+  cursor:pointer;text-align:right;transition:all .15s;
+}
+.qz-opt:hover:not(.locked){background:var(--bg-2);border-color:var(--accent);color:var(--accent)}
+.qz-opt.correct{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.qz-opt.wrong{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+.qz-opt.locked{cursor:not-allowed}
+.qz-next{margin-top:20px;display:none}
+.qz-next.on{display:block}
+
+/* Score */
+.score-screen{text-align:center;padding:40px 0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-ring{
+  width:130px;height:130px;border-radius:50%;
+  border:5px solid var(--accent);
+  display:inline-flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  margin-bottom:24px;
+  box-shadow:0 0 48px var(--accent-glow);
+}
+.score-fraction{font-size:34px;font-weight:800;color:var(--accent)}
+.score-pct{font-size:14px;color:var(--ink-2);margin-top:2px}
+.score-grade{font-size:22px;font-weight:700;margin-bottom:6px}
+.score-body{font-size:14px;color:var(--ink-2);margin-bottom:32px}
+.score-btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px}
+
+/* ═══════════════════════════════════════════════
+   DRAWER (add word)
+═══════════════════════════════════════════════ */
+.drawer-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(0,0,0,.7);
+  display:none;align-items:flex-end;
+  backdrop-filter:blur(6px);
+}
+.drawer-overlay.open{display:flex}
+.drawer-sheet{
+  background:var(--bg-1);
+  border:1px solid var(--border-2);
+  border-bottom:none;
+  border-radius:20px 20px 0 0;
+  padding:0 24px 40px;
+  width:100%;max-height:90vh;
+  overflow-y:auto;
+  animation:slideUp .28s ease;
+}
+.drawer-sheet::-webkit-scrollbar{width:0}
+@keyframes slideUp{from{transform:translateY(60px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.drawer-handle{
+  width:36px;height:4px;border-radius:2px;
+  background:var(--bg-4);margin:14px auto 28px;
+}
+.drawer-title{font-size:18px;font-weight:700;margin-bottom:24px}
+
+/* For laptop — center the drawer */
+@media(min-width:768px){
+  .drawer-overlay{align-items:center;justify-content:center}
+  .drawer-sheet{
+    border-radius:var(--r-xl);
+    border-bottom:1px solid var(--border-2);
+    max-width:460px;max-height:80vh;
+    animation:fadeIn .2s ease;
+  }
+  @keyframes fadeIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .drawer-handle{display:none}
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:80px;left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:var(--bg-3);border:1px solid var(--border-3);
+  border-radius:var(--r-lg);padding:12px 22px;
+  font-size:14px;color:var(--ink);font-weight:500;
+  opacity:0;pointer-events:none;
+  transition:all .25s;z-index:300;
+  display:flex;align-items:center;gap:8px;
+  white-space:nowrap;
+}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success i{color:var(--green)}
+.toast.error i{color:var(--red)}
+@media(min-width:768px){.toast{bottom:32px}}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+═══════════════════════════════════════════════ */
+
+/* LAPTOP — sidebar visible */
+@media(min-width:768px){
+  .sidebar{display:flex}
+  .mobile-topbar{display:none}
+  .mobile-bottomnav{display:none}
+  .sidebar-overlay{display:none !important}
+  .scroll-body{padding:32px 36px}
+  .review-body{padding:28px 36px}
+  .quiz-body{padding:28px 36px}
+  .stats-grid{grid-template-columns:repeat(3,1fr)}
+}
+
+/* MOBILE — bottom nav + top bar */
+@media(max-width:767px){
+  .sidebar{
+    position:fixed;top:0;bottom:0;right:0;
+    transform:translateX(100%);
+    z-index:20;
+  }
+  .sidebar.open{transform:translateX(0)}
+  .mobile-topbar{display:flex}
+  .mobile-bottomnav{display:block}
+  .stats-grid{gap:8px}
+  .stat-tile{padding:14px 10px}
+  .stat-num{font-size:22px}
+  .scroll-body{padding:20px 16px}
+  .review-body{padding:16px}
+  .quiz-body{padding:16px}
+  .page-title{font-size:20px}
+  .fc-word{font-size:28px}
+  .qz-question{font-size:21px}
+  .flashcard{padding:40px 24px;min-height:190px}
+}
+
+/* VERY SMALL */
+@media(max-width:360px){
+  .stats-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+  .stat-tile{padding:12px 8px}
+  .stat-num{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+
+<!-- ══════════════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════════════ -->
+<div class="screen active" id="screen-auth" style="flex:1">
+  <div class="auth-wrap" style="margin:auto">
+    <div class="auth-brand-block">
+      <div class="auth-logo-big"><i class="ti ti-books"></i></div>
+      <h1 class="auth-h1">Vocab Master</h1>
+      <p class="auth-sub">احفظ كلماتك، راجعها، واختبر نفسك</p>
+    </div>
+
+    <div class="auth-tabs-wrap">
+      <div class="auth-tab active" id="atab-login" onclick="switchAuthMode('login')">تسجيل الدخول</div>
+      <div class="auth-tab" id="atab-reg" onclick="switchAuthMode('register')">إنشاء حساب</div>
+    </div>
+
+    <div class="err-box" id="auth-err"></div>
+
+    <div class="form-group" id="fg-name" style="display:none">
+      <label class="form-label">الاسم الكامل</label>
+      <input class="form-input" type="text" id="inp-name" placeholder="ما اسمك؟">
+    </div>
+    <div class="form-group">
+      <label class="form-label">البريد الإلكتروني</label>
+      <input class="form-input" type="email" id="inp-email" placeholder="example@mail.com" dir="ltr" autocomplete="email">
+    </div>
+    <div class="form-group" style="margin-bottom:24px">
+      <label class="form-label">كلمة المرور</label>
+      <input class="form-input" type="password" id="inp-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+
+    <button class="btn btn-primary" onclick="doAuth()">
+      <i class="ti ti-login"></i>
+      <span id="auth-btn-lbl">دخول</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     APP LAYOUT (sidebar + main)
+══════════════════════════════════════════════ -->
+<div id="layout" style="display:none;flex:1;overflow:hidden;width:100%;flex-direction:row-reverse" class="screen">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo"><i class="ti ti-books"></i></div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-name">Vocab Master</div>
+        <div class="sidebar-brand-sub">تعلّم المفردات</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-item active" id="snav-home" onclick="navigateTo('home')">
+        <i class="ti ti-home"></i>
+        الرئيسية
+      </div>
+      <div class="sidebar-item" id="snav-review" onclick="navigateTo('review')">
+        <i class="ti ti-cards"></i>
+        المراجعة
+        <span class="sidebar-badge" id="sb-badge" style="display:none">جديد</span>
+      </div>
+      <div class="sidebar-item" id="snav-quiz" onclick="navigateTo('quiz')">
+        <i class="ti ti-test-pipe"></i>
+        الاختبار
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-sm notif-btn" style="margin-bottom:10px" onclick="toggleNotifications()">
+        <i class="ti ti-bell"></i>
+        <span id="notif-btn-lbl">تفعيل إشعارات المراجعة</span>
+      </button>
+      <div class="user-chip">
+        <div class="user-avatar" id="s-avatar">?</div>
+        <div class="user-name" id="s-username">المستخدم</div>
+        <button class="logout-btn" onclick="logout()" title="خروج">
+          <i class="ti ti-logout" style="font-size:16px"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR OVERLAY (mobile) -->
+  <div class="sidebar-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+
+    <!-- Mobile top bar -->
+    <div class="mobile-topbar">
+      <div class="menu-btn" onclick="toggleSidebar()">
+        <i class="ti ti-menu-2" style="font-size:20px;color:var(--ink-2)"></i>
+      </div>
+      <span class="mob-brand">Vocab Master</span>
+      <div class="mob-right">
+        <div class="icon-btn notif-btn" onclick="toggleNotifications()" title="تفعيل إشعارات المراجعة">
+          <i class="ti ti-bell"></i>
+        </div>
+        <div class="icon-btn" onclick="openAddDrawer()" title="إضافة كلمة">
+          <i class="ti ti-plus"></i>
+        </div>
+        <div class="icon-btn" onclick="navigateTo('review')" title="المراجعة">
+          <i class="ti ti-cards"></i>
+          <span class="dot-badge" id="mob-badge" style="display:none"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HOME SCREEN ── -->
+    <div class="screen" id="screen-home" style="flex:1;background:var(--bg-0)">
+      <div class="scroll-body">
+        <div class="page-header">
+          <h1 class="page-title" id="home-greeting">مرحباً 👋</h1>
+          <p class="page-sub">كلماتك المحفوظة جاهزة للمراجعة</p>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-num" id="st-total" style="color:var(--accent)">0</div>
+            <div class="stat-lbl">كلمة</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="st-today" style="color:var(--green)">0</div>
+            <div class="stat-lbl">اليوم</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="st-streak" style="color:var(--amber)">0</div>
+            <div class="stat-lbl">يوم🔥</div>
+          </div>
+        </div>
+
+        <!-- ADD BUTTON -->
+        <button class="add-fab" onclick="openAddDrawer()">
+          <i class="ti ti-circle-plus"></i>
+          إضافة كلمة جديدة
+        </button>
+
+        <!-- Words list -->
+        <div class="sec-head">
+          <span class="sec-title">قاموسي</span>
+          <span class="sec-count" id="words-cnt"></span>
+        </div>
+
+        <!-- Search -->
+        <div class="search-wrap" id="search-wrap" style="display:none">
+          <i class="ti ti-search search-icon"></i>
+          <input class="search-input" type="text" id="search-inp" placeholder="ابحث عن كلمة..." oninput="filterWords(this.value)">
+        </div>
+
+        <div id="words-list"></div>
+      </div>
+    </div>
+
+    <!-- ── REVIEW SCREEN ── -->
+    <div class="screen" id="screen-review" style="flex:1;background:var(--bg-0)">
+      <div class="review-body">
+        <div class="page-header" style="margin-bottom:0">
+          <h1 class="page-title">المراجعة</h1>
+          <p class="page-sub" id="review-sub">بطاقات تعليمية</p>
+        </div>
+
+        <!-- Interval -->
+        <div class="interval-panel">
+          <div class="interval-top">
+            <div class="interval-label"><i class="ti ti-clock"></i>تكرار المراجعة</div>
+            <span class="interval-chip" id="interval-chip">كل 5 دق</span>
+          </div>
+          <input type="range" min="1" max="60" value="5" id="interval-range" oninput="setInterval_(this.value)">
+          <div class="interval-ticks"><span>1 دق</span><span>30 دق</span><span>60 دق</span></div>
+        </div>
+
+        <!-- Flashcard area -->
+        <div id="fc-area"></div>
+      </div>
+    </div>
+
+    <!-- ── QUIZ SCREEN ── -->
+    <div class="screen" id="screen-quiz" style="flex:1;background:var(--bg-0)">
+      <div class="quiz-body">
+        <div class="page-header">
+          <h1 class="page-title">الاختبار</h1>
+          <p class="page-sub" id="quiz-sub">اختبر مستواك</p>
+        </div>
+        <div id="quiz-area" style="flex:1;display:flex;flex-direction:column"></div>
+      </div>
+    </div>
+
+    <!-- Mobile bottom nav -->
+    <div class="mobile-bottomnav">
+      <div class="mob-nav-row">
+        <div class="mob-nav-item active" id="mnav-home" onclick="navigateTo('home')">
+          <i class="ti ti-home"></i>الرئيسية
+        </div>
+        <div class="mob-nav-item" id="mnav-review" onclick="navigateTo('review')">
+          <i class="ti ti-cards"></i>مراجعة
+        </div>
+        <div class="mob-nav-item" id="mnav-quiz" onclick="navigateTo('quiz')">
+          <i class="ti ti-test-pipe"></i>اختبار
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-area -->
+</div><!-- /layout -->
+
+<!-- ══════════════════════════════════════════════
+     ADD WORD DRAWER
+══════════════════════════════════════════════ -->
+<div class="drawer-overlay" id="add-drawer" onclick="handleOverlayClick(event)">
+  <div class="drawer-sheet">
+    <div class="drawer-handle"></div>
+    <div class="drawer-title">✦ إضافة كلمة جديدة</div>
+
+    <div class="form-group">
+      <label class="form-label">الكلمة بالإنجليزية</label>
+      <input class="form-input" type="text" id="new-en" placeholder="e.g. Perseverance" dir="ltr"
+        onkeydown="if(event.key==='Enter')document.getElementById('new-ar').focus()">
+    </div>
+    <div class="form-group" style="margin-bottom:24px">
+      <label class="form-label">الكلمة بالعربية</label>
+      <input class="form-input" type="text" id="new-ar" placeholder="مثل: المثابرة"
+        onkeydown="if(event.key==='Enter')saveWord()">
+    </div>
+
+    <button class="btn btn-primary" onclick="saveWord()">
+      <i class="ti ti-check"></i> حفظ الكلمة
+    </button>
+    <button class="btn btn-ghost" style="margin-top:10px" onclick="closeDrawer()">إلغاء</button>
+  </div>
+</div>
+
+<!-- Install app banner -->
+<div class="install-banner" id="install-banner">
+  <div class="install-banner-icon"><i class="ti ti-download"></i></div>
+  <div class="install-banner-text">
+    <b>ثبّت Vocab Master</b>
+    <span id="install-banner-sub">أضفه لشاشتك الرئيسية لاستخدامه كتطبيق</span>
+  </div>
+  <div class="install-banner-actions">
+    <button class="install-banner-btn" id="install-banner-action" onclick="handleInstallClick()">تثبيت</button>
+    <button class="install-banner-close" onclick="dismissInstallBanner()">✕</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <i class="ti ti-check" id="toast-icon"></i>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+/* ── STATE ─────────────────────────────────── */
+let CU = null; // current user
+let words = [];
+let authMode = 'login';
+let currentScreen = 'home';
+let fcIdx = 0, fcFlipped = false, fcShowAr = false;
+let reviewIntervalMin = 5;
+let reviewTimerID = null;
+let quizState = null;
+let searchQuery = '';
+let notifEnabled = false;
+let deferredInstallPrompt = null;
+
+/* ── UTILS ────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  del: k => localStorage.removeItem(k)
+};
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const timeAgo = ts => {
+  const d = Math.floor((Date.now()-ts)/1000);
+  if(d<60) return 'الآن';
+  if(d<3600) return Math.floor(d/60)+' دقيقة';
+  if(d<86400) return Math.floor(d/3600)+' ساعة';
+  return Math.floor(d/86400)+' يوم';
+};
+
+/* ── INIT ────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  const sess = S.get('vm_sess');
+  if(sess?.email) {
+    const users = S.get('vm_users') || {};
+    if(users[sess.email]) { CU = sess; bootApp(); return; }
+  }
+  // show auth
+  $('screen-auth').classList.add('active');
+});
+
+document.getElementById('inp-pass').addEventListener('keydown', e => {
+  if(e.key === 'Enter') doAuth();
+});
+
+/* ── PWA: SERVICE WORKER + INSTALL PROMPT ──── */
+if('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW register failed:', err));
+  });
+}
+
+// Chrome/Edge/Android fire this before showing their own install UI — we intercept
+// it so we can show our own banner and trigger it from our button.
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if(!S.get('vm_install_dismissed')) showInstallBanner();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  hideInstallBanner();
+  showToast('تم تثبيت التطبيق 🎉','success','ti-circle-check');
+});
+
+function isIOS() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function showInstallBanner() {
+  if(isStandalone()) return; // already installed/running as an app
+  if(isIOS() && !deferredInstallPrompt) {
+    $('install-banner-sub').textContent = 'اضغط على زر المشاركة ⬆️ ثم "إضافة إلى الشاشة الرئيسية"';
+    $('install-banner-action').textContent = 'تعليمات';
+  }
+  $('install-banner').classList.add('on');
+}
+function hideInstallBanner() { $('install-banner').classList.remove('on'); }
+function dismissInstallBanner() {
+  hideInstallBanner();
+  S.set('vm_install_dismissed', true);
+}
+async function handleInstallClick() {
+  if(deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    hideInstallBanner();
+    if(outcome !== 'accepted') S.set('vm_install_dismissed', true);
+    return;
+  }
+  if(isIOS()) {
+    showToast('Safari: زر المشاركة ⬆️ ← إضافة إلى الشاشة الرئيسية','','ti-share');
+    return;
+  }
+  showToast('متصفحك لا يدعم التثبيت المباشر، جرّب Chrome','error','ti-alert-circle');
+}
+
+/* ── NOTIFICATIONS ───────────────────────── */
+function initNotifPref() {
+  const key = 'vm_notif_' + (CU ? CU.email : 'guest');
+  notifEnabled = !!S.get(key) && Notification?.permission === 'granted';
+  updateNotifBtnUI();
+}
+function persistNotifPref() {
+  S.set('vm_notif_' + (CU ? CU.email : 'guest'), notifEnabled);
+}
+function updateNotifBtnUI() {
+  document.querySelectorAll('.notif-btn').forEach(b => b.classList.toggle('on', notifEnabled));
+  const lbl = $('notif-btn-lbl');
+  if(lbl) lbl.textContent = notifEnabled ? 'إشعارات المراجعة مُفعّلة' : 'تفعيل إشعارات المراجعة';
+}
+function toggleNotifications() {
+  if(!('Notification' in window)) {
+    showToast('متصفحك لا يدعم الإشعارات','error','ti-alert-circle'); return;
+  }
+  if(Notification.permission === 'denied') {
+    showToast('الإشعارات محظورة من إعدادات المتصفح','error','ti-alert-circle'); return;
+  }
+  if(notifEnabled) {
+    notifEnabled = false;
+    persistNotifPref();
+    updateNotifBtnUI();
+    showToast('تم إيقاف إشعارات المراجعة','','ti-bell-off');
+    return;
+  }
+  if(Notification.permission === 'granted') {
+    notifEnabled = true;
+    persistNotifPref();
+    updateNotifBtnUI();
+    showToast('تم تفعيل إشعارات المراجعة 🔔','success','ti-bell');
+    sendReviewNotification(true);
+    return;
+  }
+  Notification.requestPermission().then(p => {
+    if(p === 'granted') {
+      notifEnabled = true;
+      persistNotifPref();
+      updateNotifBtnUI();
+      showToast('تم تفعيل إشعارات المراجعة 🔔','success','ti-bell');
+      sendReviewNotification(true);
+    } else {
+      showToast('تم رفض إذن الإشعارات','error','ti-bell-off');
+    }
+  });
+}
+function sendReviewNotification(isTest) {
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const title = isTest ? 'تم تفعيل الإشعارات ✅' : 'وقت المراجعة! ⏰';
+  const body = isTest
+    ? 'سنذكّرك بالمراجعة حسب الفترة التي حددتها'
+    : `لديك ${words.length} كلمة في انتظار المراجعة 📚`;
+  const options = {
+    body, icon: 'icon-192.png', badge: 'icon-192.png',
+    tag: 'vocab-review', dir: 'rtl', lang: 'ar', renotify: true
+  };
+  navigator.serviceWorker?.getRegistration().then(reg => {
+    if(reg) reg.showNotification(title, options);
+    else new Notification(title, options);
+  }).catch(() => new Notification(title, options));
+}
+
+/* ── AUTH ────────────────────────────────── */
+function switchAuthMode(mode) {
+  authMode = mode;
+  $('atab-login').classList.toggle('active', mode==='login');
+  $('atab-reg').classList.toggle('active', mode==='register');
+  $('fg-name').style.display = mode==='register' ? 'block' : 'none';
+  $('auth-btn-lbl').textContent = mode==='login' ? 'دخول' : 'إنشاء الحساب';
+  $('auth-err').classList.remove('on');
+}
+
+function showAuthErr(msg) {
+  const e = $('auth-err'); e.textContent = msg; e.classList.add('on');
+}
+
+function doAuth() {
+  const email = ($('inp-email').value||'').trim().toLowerCase();
+  const pass  = ($('inp-pass').value||'');
+  const name  = ($('inp-name').value||'').trim();
+  if(!email || !pass) { showAuthErr('أدخل البريد وكلمة المرور'); return; }
+  const users = S.get('vm_users') || {};
+  if(authMode === 'login') {
+    if(!users[email] || users[email].pass !== pass) { showAuthErr('البريد أو كلمة المرور غير صحيحة'); return; }
+    CU = {email, name: users[email].name};
+  } else {
+    if(!name) { showAuthErr('أدخل اسمك'); return; }
+    if(pass.length < 6) { showAuthErr('كلمة المرور 6 أحرف على الأقل'); return; }
+    if(users[email]) { showAuthErr('هذا البريد مستخدم بالفعل'); return; }
+    users[email] = {pass, name};
+    S.set('vm_users', users);
+    CU = {email, name};
+  }
+  S.set('vm_sess', CU);
+  bootApp();
+}
+
+function bootApp() {
+  words = S.get('vm_words_' + CU.email) || [];
+  // update sidebar user
+  $('s-username').textContent = CU.name;
+  $('s-avatar').textContent = CU.name[0].toUpperCase();
+  $('home-greeting').textContent = 'مرحباً، ' + CU.name.split(' ')[0] + ' 👋';
+  // hide auth, show layout
+  $('screen-auth').classList.remove('active');
+  const layout = $('layout');
+  layout.style.display = 'flex';
+  layout.classList.add('active');
+  navigateTo('home');
+  startReviewTimer();
+  initNotifPref();
+  setTimeout(() => { if(!isStandalone() && !S.get('vm_install_dismissed')) showInstallBanner(); }, 1500);
+}
+
+function logout() {
+  clearInterval(reviewTimerID);
+  S.del('vm_sess');
+  CU = null; words = []; notifEnabled = false;
+  updateNotifBtnUI();
+  hideInstallBanner();
+  $('layout').style.display = 'none';
+  $('layout').classList.remove('active');
+  $('screen-auth').classList.add('active');
+  currentScreen = 'home';
+}
+
+/* ── NAVIGATION ──────────────────────────── */
+function navigateTo(page) {
+  closeSidebar();
+  currentScreen = page;
+  // hide all sub-screens
+  ['home','review','quiz'].forEach(p => {
+    $('screen-'+p).classList.remove('active');
+    $('screen-'+p).style.display = 'none';
+  });
+  // sidebar items
+  ['home','review','quiz'].forEach(p => {
+    $('snav-'+p)?.classList.toggle('active', p===page);
+    $('mnav-'+p)?.classList.toggle('active', p===page);
+  });
+  const scr = $('screen-'+page);
+  scr.style.display = 'flex';
+  scr.classList.add('active');
+
+  if(page==='home') { renderWords(); updateStats(); }
+  if(page==='review') renderReview();
+  if(page==='quiz') { quizState=null; renderQuizStart(); }
+  checkBadge();
+}
+
+/* ── SIDEBAR MOBILE ──────────────────────── */
+function toggleSidebar() {
+  $('sidebar').classList.toggle('open');
+  $('sb-overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  $('sidebar').classList.remove('open');
+  $('sb-overlay').classList.remove('open');
+}
+
+/* ── WORDS ───────────────────────────────── */
+function saveWords() { S.set('vm_words_'+CU.email, words); }
+
+function updateStats() {
+  $('st-total').textContent = words.length;
+  const tod = new Date().toDateString();
+  $('st-today').textContent = words.filter(w => new Date(w.t).toDateString()===tod).length;
+  $('st-streak').textContent = calcStreak();
+}
+
+function calcStreak() {
+  if(!words.length) return 0;
+  const sorted = [...words].sort((a,b)=>b.t-a.t);
+  let streak = 0, d = new Date(); d.setHours(0,0,0,0);
+  for(let i=0;i<90;i++){
+    if(sorted.some(w=>new Date(w.t).toDateString()===d.toDateString())) {streak++; d.setDate(d.getDate()-1);}
+    else break;
+  }
+  return streak;
+}
+
+function renderWords(filtered) {
+  const list = filtered || words;
+  const wl = $('words-list');
+  $('search-wrap').style.display = words.length>4 ? 'block' : 'none';
+  $('words-cnt').textContent = words.length ? words.length + ' كلمة' : '';
+
+  if(!words.length) {
+    wl.innerHTML = `<div class="empty-state">
+      <div class="empty-icon-wrap"><i class="ti ti-vocabulary"></i></div>
+      <div class="empty-title">قاموسك فارغ</div>
+      <div class="empty-body">ابدأ بإضافة كلماتك وستظهر هنا<br>جاهزة للمراجعة والاختبار</div>
+      <button class="btn btn-primary btn-sm" style="width:auto;padding:0 24px" onclick="openAddDrawer()">
+        <i class="ti ti-plus"></i> أضف أول كلمة
+      </button>
+    </div>`;
+    return;
+  }
+  if(!list.length) {
+    wl.innerHTML = `<div class="empty-state"><div class="empty-icon-wrap"><i class="ti ti-zoom-cancel"></i></div>
+      <div class="empty-title">لا نتائج</div><div class="empty-body">جرّب كلمة بحث مختلفة</div></div>`;
+    return;
+  }
+  wl.innerHTML = [...list].reverse().map((w,i)=>{
+    const realIdx = words.indexOf(w);
+    const letter = w.en[0]?.toUpperCase()||'?';
+    return `<div class="word-card">
+      <div class="word-avatar">${esc(letter)}</div>
+      <div class="word-texts">
+        <div class="word-en">${esc(w.en)}</div>
+        <div class="word-ar">${esc(w.ar)}</div>
+        <div class="word-time">${timeAgo(w.t)} مضى</div>
+      </div>
+      <button class="word-del" onclick="deleteWord(${realIdx})" aria-label="حذف">
+        <i class="ti ti-trash" style="font-size:17px"></i>
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function filterWords(q) {
+  searchQuery = q.toLowerCase();
+  if(!q) { renderWords(); return; }
+  const filtered = words.filter(w =>
+    w.en.toLowerCase().includes(searchQuery) || w.ar.includes(searchQuery)
+  );
+  renderWords(filtered);
+}
+
+function openAddDrawer() {
+  $('new-en').value=''; $('new-ar').value='';
+  $('add-drawer').classList.add('open');
+  setTimeout(()=>$('new-en').focus(), 120);
+}
+function closeDrawer() { $('add-drawer').classList.remove('open'); }
+function handleOverlayClick(e) { if(e.target===$('add-drawer')) closeDrawer(); }
+
+function saveWord() {
+  const en = ($('new-en').value||'').trim();
+  const ar = ($('new-ar').value||'').trim();
+  if(!en||!ar) { showToast('أدخل الكلمة بالعربي والإنجليزي','error','ti-alert-circle'); return; }
+  words.push({en, ar, t: Date.now()});
+  saveWords();
+  closeDrawer();
+  renderWords(); updateStats(); checkBadge();
+  showToast('تمت إضافة "'+en+'"','success','ti-circle-check');
+}
+
+function deleteWord(i) {
+  const w = words[i];
+  if(!w) return;
+  if(!confirm(`حذف "${w.en}"؟`)) return;
+  words.splice(i,1);
+  saveWords();
+  renderWords(); updateStats();
+  showToast('تم الحذف','','ti-trash');
+}
+
+/* ── REVIEW ──────────────────────────────── */
+function startReviewTimer() {
+  clearInterval(reviewTimerID);
+  reviewTimerID = setInterval(reviewTick, reviewIntervalMin*60000);
+}
+function reviewTick() {
+  checkBadge();
+  if(notifEnabled && words.length > 0) sendReviewNotification();
+}
+function setInterval_(v) {
+  reviewIntervalMin = parseInt(v);
+  $('interval-chip').textContent = 'كل '+v+' دق';
+  startReviewTimer();
+}
+function checkBadge() {
+  const show = words.length > 0;
+  $('sb-badge').style.display = show?'inline-flex':'none';
+  $('mob-badge').style.display = show?'block':'none';
+  $('review-badge').style.display = show?'inline-flex':'none';
+}
+
+function renderReview() {
+  $('review-sub').textContent = words.length ? words.length+' بطاقة' : 'لا توجد كلمات';
+  const area = $('fc-area');
+  if(!words.length) {
+    area.innerHTML=`<div class="empty-state">
+      <div class="empty-icon-wrap"><i class="ti ti-cards"></i></div>
+      <div class="empty-title">لا توجد كلمات</div>
+      <div class="empty-body">أضف كلمات من الرئيسية</div>
+    </div>`;
+    return;
+  }
+  fcIdx=0; fcFlipped=false; fcShowAr=false;
+  renderCard();
+}
+
+function renderCard() {
+  const w = words[fcIdx];
+  const total = words.length;
+  const front = fcShowAr ? w.ar : w.en;
+  const back  = fcShowAr ? w.en : w.ar;
+  const frontDir = fcShowAr?'rtl':'ltr';
+  const backDir  = fcShowAr?'ltr':'rtl';
+
+  const maxDots = Math.min(total,8);
+  const dotActive = Math.min(fcIdx, maxDots-1);
+  const dotsHTML = Array.from({length:maxDots},(_,i)=>
+    `<div class="fc-dot ${i===dotActive?'on':''}"></div>`).join('');
+
+  $('fc-area').innerHTML = `
+    <div class="fc-header">
+      <div class="fc-progress-wrap">
+        <span class="fc-count">${fcIdx+1} / ${total}</span>
+        <div class="fc-dots">${dotsHTML}</div>
+      </div>
+    </div>
+
+    <div class="flashcard" id="fc-card" onclick="flipFC()">
+      <span class="fc-lang-tag">${fcShowAr?'العربية':'English'}</span>
+      <div class="fc-word" dir="${frontDir}">${esc(front)}</div>
+      <div class="fc-tap-hint" id="fc-hint">اضغط لإظهار الترجمة</div>
+      <div class="fc-translation" id="fc-trans" dir="${backDir}">${esc(back)}</div>
+    </div>
+
+    <div class="fc-nav">
+      <button class="fc-nav-btn" onclick="fcPrev()" ${fcIdx===0?'disabled':''}>
+        <i class="ti ti-chevron-right"></i> السابق
+      </button>
+      <button class="fc-nav-btn" onclick="fcNext()" ${fcIdx===total-1?'disabled':''}>
+        التالي <i class="ti ti-chevron-left"></i>
+      </button>
+    </div>
+
+    <button class="dir-btn" onclick="fcToggleDir()">
+      <i class="ti ti-arrows-exchange"></i>
+      ${fcShowAr ? 'عرض الإنجليزية أولاً' : 'عرض العربية أولاً'}
+    </button>`;
+  fcFlipped = false;
+}
+
+function flipFC() {
+  fcFlipped = !fcFlipped;
+  $('fc-card')?.classList.toggle('flipped', fcFlipped);
+  const trans = $('fc-trans');
+  const hint  = $('fc-hint');
+  if(trans) trans.classList.toggle('show', fcFlipped);
+  if(hint)  hint.style.display = fcFlipped?'none':'block';
+}
+function fcPrev() { if(fcIdx>0){fcIdx--;renderCard();} }
+function fcNext() { if(fcIdx<words.length-1){fcIdx++;renderCard();} }
+function fcToggleDir() { fcShowAr=!fcShowAr; fcFlipped=false; renderCard(); }
+
+/* ── QUIZ ────────────────────────────────── */
+function renderQuizStart() {
+  $('quiz-sub').textContent = 'اختبر مستواك';
+  const area = $('quiz-area');
+  if(words.length < 4) {
+    area.innerHTML=`<div class="empty-state">
+      <div class="empty-icon-wrap"><i class="ti ti-test-pipe"></i></div>
+      <div class="empty-title">تحتاج 4 كلمات على الأقل</div>
+      <div class="empty-body">أضف المزيد من الكلمات للبدء في الاختبار</div>
+      <button class="btn btn-primary btn-sm" style="width:auto;padding:0 24px;margin-top:8px" onclick="navigateTo('home')">
+        <i class="ti ti-plus"></i> أضف كلمات
+      </button>
+    </div>`;
+    return;
+  }
+  let qType = 'ar', qCount = Math.min(5, words.length);
+  const counts = [...new Set([5,10,words.length].filter(n=>n<=words.length))];
+
+  function draw() {
+    area.innerHTML = `
+      <div class="quiz-setup-card">
+        <div class="quiz-setup-title">نوع الاختبار</div>
+        <div class="pill-row">
+          <button class="pill ${qType==='ar'?'sel':''}" onclick="window.__qtype('ar')">عربي → إنجليزي</button>
+          <button class="pill ${qType==='en'?'sel':''}" onclick="window.__qtype('en')">إنجليزي → عربي</button>
+          <button class="pill ${qType==='mixed'?'sel':''}" onclick="window.__qtype('mixed')">مختلط 🎲</button>
+        </div>
+      </div>
+      <div class="quiz-setup-card">
+        <div class="quiz-setup-title">عدد الأسئلة</div>
+        <div class="pill-row">
+          ${counts.map(n=>`<button class="pill ${qCount===n?'sel':''}" onclick="window.__qcount(${n})">${n} أسئلة</button>`).join('')}
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">
+        <i class="ti ti-player-play"></i> ابدأ الاختبار
+      </button>`;
+    window.__qtype  = t=>{qType=t; draw()};
+    window.__qcount = n=>{qCount=n; draw()};
+    window.__startQ = {type:qType, count:qCount};
+  }
+  draw();
+  window.startQuiz = ()=>{
+    const {type,count} = window.__startQ||{type:qType,count:qCount};
+    const n = Math.min(count, words.length);
+    const shuffled = [...words].sort(()=>Math.random()-.5).slice(0,n);
+    quizState = {q:shuffled, idx:0, score:0, type, total:n, answered:false};
+    renderQuestion();
+  };
+}
+
+function renderQuestion() {
+  const {q,idx,total,type} = quizState;
+  $('quiz-sub').textContent = `السؤال ${idx+1} من ${total}`;
+  if(idx>=total){renderScore();return;}
+  const word = q[idx];
+  const dir = type==='mixed' ? (Math.random()>.5?'ar':'en') : type;
+  const question = dir==='ar' ? word.ar : word.en;
+  const answer   = dir==='ar' ? word.en : word.ar;
+  const wrong3   = words.filter(w=>w!==word).sort(()=>Math.random()-.5).slice(0,3)
+                        .map(w=>dir==='ar'?w.en:w.ar);
+  const opts = [...wrong3, answer].sort(()=>Math.random()-.5);
+  const pct  = Math.round((idx/total)*100);
+  const area = $('quiz-area');
+
+  area.innerHTML=`
+    <div class="qz-prog-bar"><div class="qz-prog-fill" style="width:${pct}%"></div></div>
+    <div class="qz-meta">
+      <span>${idx+1} / ${total}</span>
+      <span>${quizState.score} ✓</span>
+    </div>
+    <div class="qz-question" dir="${dir==='ar'?'rtl':'ltr'}">${esc(question)}</div>
+    <div class="qz-opts">
+      ${opts.map((o,i)=>`
+        <button class="qz-opt" id="qo${i}"
+          onclick="answerQ(this,'${esc(o)}','${esc(answer)}')"
+          dir="${dir==='ar'?'ltr':'rtl'}">${esc(o)}</button>`).join('')}
+    </div>
+    <div class="qz-next" id="qz-next">
+      <button class="btn btn-primary" onclick="nextQ()">
+        ${idx===total-1?'عرض النتيجة':'السؤال التالي <i class="ti ti-arrow-left"></i>'}
+      </button>
+    </div>`;
+  quizState.answered = false;
+}
+
+function answerQ(el, chosen, correct) {
+  if(quizState.answered) return;
+  quizState.answered = true;
+  document.querySelectorAll('.qz-opt').forEach(o=>{
+    o.classList.add('locked');
+    const txt = o.textContent.trim();
+    if(txt===correct) o.classList.add('correct');
+    else if(o===el && chosen!==correct) o.classList.add('wrong');
+  });
+  if(chosen===correct) { quizState.score++; showToast('إجابة صحيحة ✓','success','ti-circle-check'); }
+  else showToast('إجابة خاطئة ✗','error','ti-circle-x');
+  $('qz-next').classList.add('on');
+}
+
+function nextQ() { quizState.idx++; renderQuestion(); }
+
+function renderScore() {
+  const {score,total,type} = quizState;
+  const pct = Math.round((score/total)*100);
+  const grade = pct>=90?'ممتاز 🌟':pct>=75?'جيد جداً 👍':pct>=60?'جيد 📚':pct>=40?'مقبول 💪':'يحتاج تدريباً 🎯';
+  const color = pct>=75?'var(--green)':pct>=50?'var(--amber)':'var(--red)';
+  $('quiz-sub').textContent = 'النتيجة النهائية';
+  $('quiz-area').innerHTML=`
+    <div class="score-screen">
+      <div class="score-ring" style="border-color:${color};box-shadow:0 0 60px ${color}44">
+        <div class="score-fraction" style="color:${color}">${score}/${total}</div>
+        <div class="score-pct">${pct}%</div>
+      </div>
+      <div class="score-grade">${grade}</div>
+      <div class="score-body">أجبت على ${score} من ${total} بشكل صحيح</div>
+      <div class="score-btns">
+        <button class="btn btn-primary" onclick="(quizState={q:quizState.q,idx:0,score:0,type:quizState.type,total:quizState.total,answered:false},renderQuestion())">
+          <i class="ti ti-refresh"></i> إعادة نفس الاختبار
+        </button>
+        <button class="btn btn-ghost" onclick="renderQuizStart()">
+          <i class="ti ti-settings"></i> اختبار جديد
+        </button>
+      </div>
+    </div>`;
+}
+
+/* ── TOAST ───────────────────────────────── */
+let _toastTmr = null;
+function showToast(msg, type='', icon='ti-info-circle') {
+  const t = $('toast'), i = $('toast-icon'), m = $('toast-msg');
+  clearTimeout(_toastTmr);
+  t.className = 'toast' + (type?' '+type:'');
+  i.className = 'ti ' + icon;
+  m.textContent = msg;
+  requestAnimationFrame(()=>t.classList.add('on'));
+  _toastTmr = setTimeout(()=>t.classList.remove('on'), 2800);
+}
+</script>
+</body>
+</html>

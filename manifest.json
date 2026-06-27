@@ -1,0 +1,22 @@
+{
+  "name": "Vocab Master - احفظ كلماتك وراجعها",
+  "short_name": "Vocab Master",
+  "description": "تطبيق لحفظ المفردات الإنجليزية والعربية، مراجعتها بالبطاقات التعليمية، واختبار نفسك",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./index.html",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#0D0F14",
+  "theme_color": "#0D0F14",
+  "dir": "rtl",
+  "lang": "ar",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
